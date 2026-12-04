@@ -125,6 +125,12 @@ a {
   box-shadow: 0 10px 30px rgba(20, 32, 30, 0.04);
 }
 
+.panel.bad,
+.panel.red {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(163, 59, 43, 0.18);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

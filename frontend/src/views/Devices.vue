@@ -14,6 +14,8 @@
             <th>编号</th>
             <th>端名</th>
             <th>在线</th>
+            <th>断线起</th>
+            <th>积压</th>
             <th>最近见到</th>
             <th></th>
           </tr>
@@ -25,6 +27,8 @@
             <td>
               <span class="tag" :class="d.online === '是' ? 'ok' : 'bad'">{{ d.online }}</span>
             </td>
+            <td class="mono">{{ d.disconnect_since || "—" }}</td>
+            <td class="mono">{{ d.pending }}</td>
             <td class="mono">{{ d.last_seen }}</td>
             <td class="row">
               <button @click="online(d.id)">标在线</button>
@@ -33,6 +37,10 @@
           </tr>
         </tbody>
       </table>
+      <p class="msg">
+        断线处置：<span class="tag" :class="offlineMode === '拒收' ? 'warn' : ''">{{ offlineMode }}</span>
+        · 切换在策略页
+      </p>
       <p class="msg" :class="{ err }">{{ msg }}</p>
     </div>
   </div>
@@ -43,12 +51,15 @@ import { onMounted, ref } from "vue";
 import { api } from "../api";
 
 const rows = ref([]);
+const offlineMode = ref("待补");
 const msg = ref("");
 const err = ref(false);
 
 async function load() {
   err.value = false;
   rows.value = await api.get("/端名册");
+  const pol = await api.get("/策略页");
+  offlineMode.value = pol.offline_mode;
   msg.value = `共 ${rows.value.length} 台`;
 }
 async function online(id) {

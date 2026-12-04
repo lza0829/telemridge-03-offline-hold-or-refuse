@@ -37,7 +37,12 @@
             <td>{{ r.seq }}</td>
             <td>{{ r.device_name }}</td>
             <td>{{ r.payload }}</td>
-            <td><span class="tag">{{ r.status }}</span></td>
+            <td>
+              <span
+                class="tag"
+                :class="r.status === '待补' ? 'warn' : r.status === '在缓' ? 'ok' : ''"
+              >{{ r.status }}</span>
+            </td>
             <td class="mono">{{ r.at }}</td>
           </tr>
         </tbody>
@@ -63,7 +68,13 @@ async function send() {
   err.value = false;
   try {
     const r = await api.post("/入缓条", { device_id: deviceId.value, payload: payload.value });
-    msg.value = JSON.stringify(r);
+    if (r.offline) {
+      msg.value = r.ok
+        ? `离线：已进待补 seq=${r.seq}，积压 ${r.pending}`
+        : `离线：已${r.status} seq=${r.seq}，未入缓冲`;
+    } else {
+      msg.value = JSON.stringify(r);
+    }
     await load();
   } catch (e) {
     err.value = true;

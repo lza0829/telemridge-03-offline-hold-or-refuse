@@ -14,6 +14,13 @@
         <label>硬水位<input v-model.number="form.hard_water" type="number" /></label>
         <label>补传窗秒<input v-model.number="form.replay_window_sec" type="number" /></label>
         <label
+          >断线处置
+          <select v-model="form.offline_mode">
+            <option>待补</option>
+            <option>拒收</option>
+          </select>
+        </label>
+        <label
           >冻结
           <select v-model="form.frozen">
             <option>否</option>
@@ -47,6 +54,7 @@ async function save() {
         hard_water: form.hard_water,
         replay_window_sec: form.replay_window_sec,
         frozen: form.frozen,
+        offline_mode: form.offline_mode,
       })
     );
     msg.value = "策略已保存";

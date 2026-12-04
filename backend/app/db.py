@@ -41,7 +41,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
           backpressure TEXT NOT NULL,
           downsample_n INTEGER NOT NULL,
           replay_window_sec INTEGER NOT NULL,
-          frozen TEXT NOT NULL DEFAULT '否'
+          frozen TEXT NOT NULL DEFAULT '否',
+          offline_mode TEXT NOT NULL DEFAULT '待补'
         );
         CREATE TABLE IF NOT EXISTS buffer_rows(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,3 +87,14 @@ def init_schema(conn: sqlite3.Connection) -> None:
         );
         """
     )
+    # 既有库平滑升级：不重建表，只补列。
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(policy)").fetchall()}
+    if "offline_mode" not in cols:
+        conn.execute(
+            "ALTER TABLE policy ADD COLUMN offline_mode TEXT NOT NULL DEFAULT '待补'"
+        )
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(buffer_rows)").fetchall()}
+    if "admitted_offline" not in cols:
+        conn.execute(
+            "ALTER TABLE buffer_rows ADD COLUMN admitted_offline TEXT NOT NULL DEFAULT '否'"
+        )
